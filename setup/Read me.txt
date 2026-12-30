@@ -9,8 +9,13 @@ Properties, select Unblock if present and extract to a new folder.
 1  Control panel only
    Use this on your MiniBook to keep Windows. Close any running copy of
    MiniBook Control first. Approve the administrator prompt to install
-   or update. If v6 is already installed it just opens. No drivers or
+   or update. On v6 PCs use the new MiniBook Control 7 shortcut. No drivers or
    Windows downloads are needed. 60 Hz is optional and experimental.
+   Cooling offers separate AC and battery settings with Restore.
+   For direct fan curves use the optional Fan Control setup on the
+   tested BIOS only. It needs PawnIO. Run only one hardware controller.
+   The Tools tab offers checked downloads for Winhance and MiniBook
+   Toolkit and a link to the MAS repository. None runs at setup.
 
 2  Build a custom ISO
    Use a trusted Windows 11 x64 computer with 36 GB free. Leave the
@@ -23,9 +28,15 @@ Properties, select Unblock if present and extract to a new folder.
    missing files and browse to both. Build ISO creates an ISO and a
    .sha256 file. Completed downloads are kept for reuse.
 
+   Customize installation lets you change power and privacy presets,
+   select apps to remove or offer, or use the Windows account setup.
+   Alternate builds require the exact published Microsoft SHA-256.
+   USB with Rufus opens a separate tool. Writing the USB erases its
+   contents. Check the target and skip Rufus answer-file changes.
+
    The resulting installer is for a MiniBook X U300. Back up files and
    recovery keys before using it. Installing Windows can erase your data.
-   Use a licensed edition. Setup creates a local MiniBook administrator
+   Use a licensed edition. By default setup creates a MiniBook administrator
    with a BLANK password. Set a password immediately at first sign-in,
    before connecting to a network. 50 Hz is the initial display setting.
 

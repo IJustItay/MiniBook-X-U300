@@ -4,6 +4,9 @@ $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root=Split-Path $PSScriptRoot
 $entries=@(
+    'setup/USB.ps1',
+    'setup/Options.ps1','v7/FirstBoot.ps1','v7/Fans.ps1','v7/Cooling.ps1','v7/Preferences.ps1',
+    'v7/Insights.ps1','v7/Dashboard.ps1','v7/Downloads.ps1','v7/Version.txt',
     'MiniBook Setup.cmd','Dual boot.txt','MiniBook-CachyOS-GNOME.zip',
     'setup/Setup.ps1','setup/Install.ps1','setup/Build.ps1','setup/Media.cs','setup/Standalone.txt',
     'bootstrap/MiniBook Control.cmd','bootstrap/RunSetup.cmd','bootstrap/drivers.csv',

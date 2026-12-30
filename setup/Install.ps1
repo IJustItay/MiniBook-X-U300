@@ -6,6 +6,16 @@ param([Parameter(ParameterSetName='Check')][switch]$CheckOnly,
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $target=Join-Path $env:SystemRoot 'Setup\Scripts\MiniBook'
+$extra=@{
+    'v7\Dashboard.ps1'='DD3E8C11A4EA15D3A7361A5FADE848B3EE0C8EC03742871CBA7C0F4AC6DF5B9D'
+    'v7\Cooling.ps1'='7C5A30EF1FA5973648A80F8F261AADD8C373C5FE379B0D71BCD9873F48D8EB0C'
+    'v7\Fans.ps1'='CF8CCA12F8235FD2B33B69D70C62631836181BEA39BA94337E55F83B1375CCB8'
+    'v7\Insights.ps1'='BA6189D6E3F1E4556E7C3772B10DC01031C9A3B9BBB60A9E25750025F1620AD7'
+    'v7\Downloads.ps1'='A033CAB3B802C95797046456CD1D7EDCBECF8A485B968C78BEC04E52ED20F883'
+    'v7\Preferences.ps1'='165A93F421835CA6AABC142ECDE23A7B2442330DD91260EE5B15084D3411F247'
+    'v7\Version.txt'='746472DE66B936AC885CA6D6E68058242B4E909E3260C6317F3EC719F78F76CC'
+    'bootstrap\drivers.csv'='F27692F693E136323D7B0122D03C12C976565637D78F4520D00300E75896B3A7'
+}
 $files=@{
     'v6\Files\Control.ps1'='A0C742FAB948F95869E57EC302EC72D34108DFB3A361EA2513F8D4F099441BBF'
     'v6\Files\Power.ps1'='14936EE7ADE126DD44ECE7EF51838294368500FE31D66E71A003BC7215EA0B24'
@@ -24,6 +34,27 @@ function Check-Hash($Path,$Expected) {
         (Get-FileHash -LiteralPath $Path).Hash -ne $Expected) {throw "Unexpected file. Check the setup ZIP and $Path"}
 }
 foreach ($p in $files.Keys) {Check-Hash (Join-Path $root $p) $files[$p]}
+foreach ($p in $extra.Keys) {Check-Hash (Join-Path $root $p) $extra[$p]}
+function Add-Panel($dir,[bool]$write) {
+    $manifest='drivers.csv'
+    if ([IO.File]::Exists("$dir\drivers.csv") -and (Get-FileHash -LiteralPath "$dir\drivers.csv").Hash -ne $extra['bootstrap\drivers.csv']) {
+        $manifest='RP11D-manifest.csv'
+    }
+    $missing=@()
+    foreach ($p in $extra.Keys) {
+        $path=Join-Path $dir (Split-Path $p -Leaf)
+        if ($p -eq 'bootstrap\drivers.csv') {$path=Join-Path $dir $manifest}
+        if (Test-Path -LiteralPath $path) {Check-Hash $path $extra[$p]} else {$missing+=$p}
+    }
+    if (!$write) {return ($missing.Count -eq 0)}
+    foreach ($p in $missing | Sort-Object {$_ -like '*Dashboard.ps1'}) {
+        $temp=Join-Path $dir ([guid]::NewGuid().ToString('N')+'.tmp')
+        [IO.File]::Copy((Join-Path $root $p),$temp)
+        Check-Hash $temp $extra[$p]
+        $name=if ($p -eq 'bootstrap\drivers.csv') {$manifest} else {Split-Path $p -Leaf}
+        [IO.File]::Move($temp,(Join-Path $dir $name))
+    }
+}
 # Keep the released Control payload unchanged for full installations.
 $control=[IO.File]::ReadAllText("$root\v6\Files\Control.ps1").Replace('function Update-Panel {',
     'function Update-Panel { $controls.Repair.Visibility="Collapsed";')
@@ -47,6 +78,7 @@ if ($StageOnly) {
     if (![IO.Path]::IsPathRooted($StageOnly)) {throw 'Use an absolute staging path.'}
     $null=New-Item -ItemType Directory -Path $StageOnly
     Copy-Standalone $StageOnly $true
+    Add-Panel $StageOnly $true
     return
 }
 $system=Get-ItemProperty 'HKLM:\HARDWARE\DESCRIPTION\System\BIOS'
@@ -68,13 +100,14 @@ foreach ($level in 'Setup','Setup\Scripts','Setup\Scripts\MiniBook') {
 if (Test-Path -LiteralPath $target) {
     if (Test-Path -LiteralPath "$target\Drivers.ps1") {
         $result=& "$root\v6\Update\Update.ps1" -CheckOnly
-        if ($result -match 'already installed') {return 'Open'}
-        if (!$Apply) {return 'Update'}
-        & "$root\v6\Update\Update.ps1" -Apply
-        return
-    }
-    Copy-Standalone $target $false
-    if (!$Apply) {return 'Open'}
+        if ($result -notmatch 'already installed') {
+            if (!$Apply) {return 'Update'}
+            & "$root\v6\Update\Update.ps1" -Apply
+        }
+    } else {Copy-Standalone $target $false}
+    if (Add-Panel $target $false) {return 'Open'}
+    if (!$Apply) {return 'Update'}
+    Add-Panel $target $true
 } else {
     if (!$Apply) {return 'Install'}
     $parent=Split-Path $target
@@ -91,15 +124,19 @@ if (Test-Path -LiteralPath $target) {
     }
     Set-Acl -LiteralPath $stage -AclObject $acl
     Copy-Standalone $stage $true
+    Add-Panel $stage $true
     [IO.Directory]::Move($stage,$target)
 }
 $shell=New-Object -ComObject WScript.Shell
 foreach ($place in 'CommonDesktopDirectory','CommonPrograms') {
     $path=Join-Path ([Environment]::GetFolderPath($place)) 'MiniBook Control.lnk'
-    if (Test-Path -LiteralPath $path) {continue}
+    if (Test-Path -LiteralPath $path) {
+        $path=Join-Path ([Environment]::GetFolderPath($place)) 'MiniBook Control 7.lnk'
+        if (Test-Path -LiteralPath $path) {continue}
+    }
     $link=$shell.CreateShortcut($path)
     $link.TargetPath="$PSHOME\powershell.exe"
-    $link.Arguments='-NoLogo -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy RemoteSigned -File "'+$target+'\Control.ps1"'
+    $link.Arguments='-NoLogo -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy RemoteSigned -File "'+$target+'\Dashboard.ps1"'
     $link.IconLocation="$env:SystemRoot\System32\powercpl.dll,0"
     $link.WorkingDirectory=$target
     $link.Save()

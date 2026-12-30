@@ -2,10 +2,12 @@
 # Windows PowerShell, STA. No elevation, driver installation or disk formatting.
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Output,[string]$Iso,[string]$Drivers,
-      [hashtable]$Status,[switch]$SourcesOnly)
+      [hashtable]$Status,[switch]$SourcesOnly,[string]$Options='',[switch]$OverlayTest)
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $root=Split-Path $PSScriptRoot
+. "$PSScriptRoot\Options.ps1"
+$config=Read-Options $Options
 $isoHash='BD4307DF32BC8AF33B39CCECB1174AEB345386630F89A2B86C7A4E36B55EA650'
 $vendorHash='1EDF945D3B489B2FAC0E234E9FB60C10F0703103D28543B243B3B12BB9ACEB5E'
 $packHash='5941FB149A78B8B473252B65D24B7EC1FE6AB65A44703DE878E834F6181899D8'
@@ -150,6 +152,7 @@ function New-Overlay([string]$Destination,[string]$Archive) {
     }
     foreach ($n in 'MiniBook Control.cmd','RunSetup.cmd') {Copy-Item -LiteralPath "$root\bootstrap\$n" -Destination $payload}
     foreach ($n in 'Dual boot.txt','MiniBook-CachyOS-GNOME.zip') {Copy-Item -LiteralPath "$root\$n" -Destination $payload}
+    Add-Dashboard $Destination $payload $config
     $null=& "$payload\Drivers.ps1" -VerifyOnly
 }
 function Copy-Installer([string]$Source,[string]$Destination) {
@@ -168,11 +171,16 @@ function Build {
     if (!$SourcesOnly -and $drive.AvailableFreeSpace -lt 36GB) {throw 'Allow 36 GB of free space for the image, downloads and temporary files.'}
     $cache=Join-Path $outputDir 'Downloads'
     $null=[IO.Directory]::CreateDirectory($cache)
-    $isoPath=Resolve-Input $Iso Windows 'Windows11_Client_x64_en-us_26300_9457.iso' @($isoHash)
+    if ($config.MediaHash) {
+        if (!$Iso -or ![IO.File]::Exists($Iso)) {throw 'Select a local Microsoft ISO for the alternate build.'}
+        $isoPath=(Resolve-Path -LiteralPath $Iso).Path
+        Report 'Checking alternate media against your Microsoft SHA-256...'
+        if ((Get-FileHash -LiteralPath $isoPath).Hash -ne $config.MediaHash) {throw 'Alternate Windows ISO hash mismatch.'}
+    } else {$isoPath=Resolve-Input $Iso Windows 'Windows11_Client_x64_en-us_26300_9457.iso' @($isoHash)}
     $zipPath=Resolve-Input $Drivers Drivers 'MiniBook_RP11D_U300_DriverPackage_20260720.zip' @($vendorHash,$packHash)
     if ($SourcesOnly) {return @($isoPath,$zipPath)}
     Add-Type -Path "$PSScriptRoot\Media.cs" -ReferencedAssemblies System.Core,System.IO.Compression,System.IO.Compression.FileSystem,Microsoft.CSharp
-    $name='MiniBook-U300-v6-'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'.iso'
+    $name='MiniBook-U300-v7-'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'.iso'
     $dest=Join-Path $outputDir $name
     $work=Join-Path $outputDir ('MiniBook-build-'+[guid]::NewGuid().ToString('N'))
     $folder=Join-Path $work 'Media'
@@ -211,4 +219,4 @@ function Build {
         }
     }
 }
-Build
+if (!$OverlayTest) {Build}

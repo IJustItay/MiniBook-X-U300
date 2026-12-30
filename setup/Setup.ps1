@@ -2,6 +2,7 @@
 param([switch]$ValidateOnly)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName PresentationFramework,System.Windows.Forms
+. "$PSScriptRoot\Options.ps1"
 $xaml=@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  Title="MiniBook Setup" FontFamily="Segoe UI" FontSize="14" Background="#F3F6F7"
@@ -17,6 +18,7 @@ $xaml=@'
    <ProgressBar Name="Bar" Height="5" Foreground="#087669" Visibility="Collapsed"/>
    <TextBlock Name="Note" Margin="0,8,0,12" Foreground="#32505C" MaxHeight="78" TextTrimming="CharacterEllipsis"/>
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+    <Button Name="Usb" Content="USB with Rufus" Visibility="Collapsed"/>
     <Button Name="Pick" Content="Select finished ISO" Visibility="Collapsed"/>
     <Button Name="Stop" Content="Cancel" Visibility="Collapsed"/>
     <Button Name="Go" Background="#006C62" Foreground="White" FontWeight="SemiBold" Padding="21,10"/>
@@ -39,6 +41,26 @@ $xaml=@'
      </StackPanel>
     </Border>
     <StackPanel Name="Inputs">
+     <Expander Header="Customize installation and save presets" Margin="0,2,0,9">
+      <StackPanel Margin="10,6">
+       <TextBlock Text="Account   /   MiniBook signs in once with a blank password. Windows uses standard account setup."/>
+       <ComboBox Name="Account" Padding="6"/>
+       <TextBlock Text="Battery profile" Margin="0,6,0,0"/><ComboBox Name="Power" Padding="6"/>
+       <TextBlock Text="Privacy   /   Basic limits personalization. Strict also changes background settings." Margin="0,6,0,0"/>
+       <ComboBox Name="Privacy" Padding="6"/>
+       <TextBlock Text="Remove selected packages at first sign-in" Margin="0,8,0,3"/>
+       <WrapPanel Name="RemoveApps"/>
+       <Expander Header="Offer these apps in Control after setup"><WrapPanel Name="AppList"/></Expander>
+       <Expander Header="Other build or language  /  advanced">
+        <StackPanel>
+         <TextBlock Text="Choose a local original x64 ISO with install.wim. Select the language of that ISO and paste its published Microsoft SHA-256. Alternate images are untested."/>
+         <ComboBox Name="Language" Padding="6"/>
+         <TextBox Name="MediaHash" ToolTip="Leave blank for the supported English image"/>
+        </StackPanel>
+       </Expander>
+       <WrapPanel Margin="0,7,0,0"><Button Name="Import" Content="Load preset"/><Button Name="Export" Content="Save preset"/></WrapPanel>
+      </StackPanel>
+     </Expander>
      <CheckBox Name="Auto" Content="Automatically download missing files" IsChecked="True" FontWeight="SemiBold" Foreground="#006C62" Margin="0,0,0,8"/>
      <TextBlock FontWeight="SemiBold" Text="Windows 11 x64   /   English (US)" Margin="0,0,0,4"/>
      <DockPanel>
@@ -57,7 +79,7 @@ $xaml=@'
       <TextBox Name="Folder"/>
      </DockPanel>
     </StackPanel>
-    <TextBlock Name="Info" Margin="5,10,0,0" Text="Already have MiniBook Control? Setup checks your version and opens v6 or offers an update. A new standalone installation skips offline driver repair."/>
+    <TextBlock Name="Info" Margin="5,10,0,0" Text="Control 7 adds cooling policies, optional Fan Control setup, battery reports and a software audit. Existing v6 controls stay available. A new standalone installation skips offline driver repair."/>
    </StackPanel>
   </ScrollViewer>
  </DockPanel>
@@ -72,12 +94,69 @@ foreach ($match in [regex]::Matches($xaml,' Name="(\w+)"')) {
     $ui[$id]=$form.FindName($id)
 }
 $ui.Folder.Text=Join-Path $env:USERPROFILE 'Downloads\MiniBook'
+$ui.Power.ItemsSource=$powerChoices
+$ui.Privacy.ItemsSource=$privacyChoices
+$ui.Account.ItemsSource=$accounts
+$ui.Language.ItemsSource=$languages
+$catalog=@(& "$PSScriptRoot\..\v6\Files\Apps.ps1" -Mode Catalog)
+foreach ($i in 0..5 + 6..22) {
+    $check=New-Object Windows.Controls.CheckBox
+    $check.Margin='0,4,12,4'
+    if ($i -lt 6) {
+        $check.Content=@('Clipchamp','News','Copilot','Solitaire','Power Automate','Dev Home')[$i]
+        $check.Tag=$optionalApps[$i]
+        $null=$ui.RemoveApps.Children.Add($check)
+    } else {
+        $check.Tag=$i-4
+        $check.Content=$catalog[$check.Tag].Name
+        $null=$ui.AppList.Children.Add($check)
+    }
+}
+function Set-Preset($p) {
+    foreach ($id in 'Power','Privacy','Account','Language') {$ui[$id].SelectedItem=$p.$id}
+    $ui.MediaHash.Text=$p.MediaHash
+    foreach ($box in $ui.RemoveApps.Children) {$box.IsChecked=$box.Tag -in $p.Remove}
+    foreach ($box in $ui.AppList.Children) {$box.IsChecked=$box.Tag -in $p.Apps}
+}
+function Get-Preset {
+    $p=@{MediaHash=$ui.MediaHash.Text.Trim();Remove=@();Apps=@()}
+    foreach ($id in 'Power','Privacy','Account','Language') {$p[$id]=[string]$ui[$id].SelectedItem}
+    foreach ($box in $ui.RemoveApps.Children) {if ($box.IsChecked) {$p.Remove+=$box.Tag}}
+    foreach ($box in $ui.AppList.Children) {if ($box.IsChecked) {$p.Apps+=$box.Tag}}
+    Read-Options ($p|ConvertTo-Json -Compress) | ConvertTo-Json -Compress
+}
+Set-Preset (Read-Options '')
+$ui.Account.Add_SelectionChanged({Mode})
+$ui.Export.Add_Click({
+    try {
+        $dlg=New-Object Microsoft.Win32.SaveFileDialog
+        $dlg.Filter='MiniBook preset|*.json'
+        if ($dlg.ShowDialog($form)) {[IO.File]::WriteAllText($dlg.FileName,(Get-Preset))}
+    } catch {Show-Problem $_.Exception.Message}
+})
+$ui.Import.Add_Click({
+    try {$p=Pick-File json;if ($p) {Set-Preset (Read-Options ([IO.File]::ReadAllText($p)))}}
+    catch {Show-Problem $_.Exception.Message}
+})
+$ui.Usb.Add_Click({
+    try {
+        $p=Pick-File iso
+        if ($p -and [Windows.MessageBox]::Show($form,'Verify the ISO and download and open Rufus? Writing the USB erases its contents. Check the selected drive in Rufus and leave its Windows customizations unchecked.','USB creation','YesNo','Warning','No') -eq 'Yes') {
+            $ui.Note.Text='Verifying image and Rufus...'
+            $ui.Usb.IsEnabled=$false
+            & "$PSScriptRoot\USB.ps1" -Image $p
+            $ui.Note.Text='Choose the USB carefully in Rufus. Writing erases it.'
+        }
+    } catch {Show-Problem $_.Exception.Message} finally {$ui.Usb.IsEnabled=$true}
+})
 function Mode {
+    $ui.Usb.Visibility=if ($ui.Custom.IsChecked) {'Visible'} else {'Collapsed'}
     if ($ui.Custom.IsChecked) {
         $ui.Inputs.Visibility='Visible'
         $ui.Info.Visibility='Collapsed'
         $ui.Go.Content='Build ISO'
         $ui.Note.Text='Installing from this ISO creates a local MiniBook administrator with a blank password. Set a password at first sign-in.'
+        if ($ui.Account.SelectedItem -eq 'Windows') {$ui.Note.Text='Windows will guide you through creating an account.'}
     } else {
         $ui.Inputs.Visibility='Collapsed'
         $ui.Info.Visibility='Visible'
@@ -120,7 +199,7 @@ function Start-Control {
         $child=Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList $cmd -Verb RunAs -PassThru -Wait -WindowStyle Hidden
         if ($child.ExitCode -ne 0 -or (& $install -CheckOnly) -ne 'Open') {throw 'Control setup failed. Check the extracted files and permissions.'}
     }
-    $exe="$env:SystemRoot\Setup\Scripts\MiniBook\Control.ps1"
+    $exe="$env:SystemRoot\Setup\Scripts\MiniBook\Dashboard.ps1"
     Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList ('-NoProfile -STA -ExecutionPolicy RemoteSigned -File "'+$exe+'"') -WindowStyle Hidden
     $form.Close()
 }
@@ -132,10 +211,11 @@ function Finish {
     if ($script:worker) {$script:worker.Dispose();$script:worker=$null}
     if ($script:space) {$script:space.Dispose();$script:space=$null}
     $ui.Options.IsEnabled=$true
-    $ui.Go.IsEnabled=$true
+    $ui.Go.IsEnabled=$ui.Usb.IsEnabled=$true
     $ui.Bar.Visibility=$ui.Stop.Visibility=$ui.Pick.Visibility='Collapsed'
 }
 function Start-Build {
+    $preset=Get-Preset
     if (![IO.Path]::IsPathRooted($ui.Folder.Text.Trim())) {throw 'Choose an output folder.'}
     if (!$ui.Auto.IsChecked) {
         foreach ($field in $ui.Iso,$ui.Drivers) {
@@ -152,8 +232,8 @@ function Start-Build {
     $worker.Runspace=$space
     $null=$worker.AddCommand("$PSScriptRoot\Build.ps1").AddParameter('Status',$status).
         AddParameter('Output',$ui.Folder.Text.Trim()).AddParameter('Iso',$ui.Iso.Text.Trim().Trim('"')).
-        AddParameter('Drivers',$ui.Drivers.Text.Trim().Trim('"'))
-    $ui.Options.IsEnabled=$ui.Go.IsEnabled=$false
+        AddParameter('Drivers',$ui.Drivers.Text.Trim().Trim('"')).AddParameter('Options',$preset)
+    $ui.Options.IsEnabled=$ui.Go.IsEnabled=$ui.Usb.IsEnabled=$false
     $ui.Stop.IsEnabled=$true
     $ui.Stop.Visibility=$ui.Bar.Visibility='Visible'
     $script:job=$worker.BeginInvoke()
