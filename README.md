@@ -1,6 +1,6 @@
 # MiniBook X U300
 
-Windows 11 setup tools and MiniBook Control for the **CHUWI MiniBook X U300 (RP11D)**. This community project includes battery profiles, privacy controls, driver repair, an optional app installer, dual-boot checks and a 50/60 Hz screen switch.
+Build a **custom Windows 11 installation for the CHUWI MiniBook X U300 (RP11D)** from original Microsoft media. The installer removes selected bloatware, stages MiniBook drivers and adds MiniBook Control for battery life, privacy, display settings and maintenance.
 
 [Download v6](https://github.com/IJustItay/MiniBook-X-U300/releases/tag/v6) · [Setup guide](Start%20here%20v6.txt) · [Timing measurements](panel/Timing%20results.txt) · [Dual boot](Dual%20boot.txt)
 
@@ -15,6 +15,69 @@ Windows 11 setup tools and MiniBook Control for the **CHUWI MiniBook X U300 (RP1
 | New installation | Follow the [local media instructions](#build-local-installation-media) below with your own Windows 11 installation files and matching drivers. |
 | Linux or dual boot | Read the [dual-boot guide](Dual%20boot.txt) and review the [GNOME helper](linux/minibook-gnome.sh) before use. |
 | Development | Start in [v6](v6). The older updates and guides are retained for reference. |
+
+## Why start with a clean installation?
+
+The main reason for this project is to give MiniBook owners a way to **replace the factory Windows installation with a system they can inspect and build themselves**. If unfamiliar preinstalled software or the possibility of a backdoor concerns you, start with Microsoft installation media, choose the drivers explicitly and review the setup scripts before they run with administrator privileges.
+
+**This project has no evidence of a CHUWI backdoor.** It does not scan the factory image for malware or audit firmware. A [clean Windows installation](https://support.microsoft.com/en-us/windows/deployment/install-upgrade/reinstall-windows-with-the-installation-media) replaces the previous Windows environment and can erase personal data. Installing the update ZIP alone leaves the existing OS and its software in place.
+
+### What you still need to trust
+
+- **Build computer and installation media.** If you distrust the current installation, prepare the USB on a different computer you trust. Get Windows directly from [Microsoft](https://www.microsoft.com/software-download/windows11) and check its SHA-256 against Microsoft's value for that exact download. Keep [Secure Boot](https://learn.microsoft.com/en-us/windows/security/trusted-boot) enabled for Windows.
+- **Drivers and firmware.** The MiniBook needs model-specific drivers. The [builder](New-MiniBookMedia.ps1) checks 932 driver files against the [manifest](bootstrap/drivers.csv). A match identifies the expected bytes. It cannot establish that a driver is free of vulnerabilities or malicious code. The project leaves the BIOS, embedded controller and device firmware alone.
+- **Project code.** Read the [answer file](v6/Autounattend.xml), [setup script](v6/Files/Setup.ps1) and the modules linked below. Compare downloads with the release checksums. Review any changes before granting administrator access.
+- **Your first login.** Stay offline and keep the device with you during setup. Open **Settings → Accounts → Sign-in options → Password** and set a unique password before connecting to a network or leaving the computer unattended. Then run Windows Update, restart, check Windows Security and confirm that your recovery key is backed up.
+
+## What the custom installation changes
+
+### Windows setup and hardware
+
+The builder adds an answer file and a folder of scripts to your Windows installer. You choose the destination disk in Windows Setup. During device setup, [RunSetup.cmd](bootstrap/RunSetup.cmd) starts the device privacy settings and driver installation. At first sign-in, Windows runs the user settings, creates desktop and Start shortcuts, applies the Everyday battery profile, removes selected apps and turns off temporary automatic sign-in. **The blank password remains until you change it.**
+
+[Driver setup](v6/Files/Drivers.ps1) uses Windows PnPUtil to match packages to detected devices. The pack covers Intel platform components, graphics, sensors, audio, camera, Wi-Fi, Bluetooth and the SD reader. The goal is to keep the convertible useful after replacing the factory image. Test touch, tablet rotation, sound, camera, networking and sleep after installation. Use **Device → Repair drivers** to retry matching packages from the local archive, then restart. Check **Logs and files** for Drivers.log and Setup.log.
+
+### Bloatware removal
+
+At first sign-in, [Setup.ps1](v6/Files/Setup.ps1) targets six optional Windows packages. It tries to remove them for the first user and from the list Windows uses to provision future accounts.
+
+| App | What disappears if removal succeeds |
+| --- | --- |
+| Clipchamp | Bundled video editor |
+| Microsoft News | Standalone news reader |
+| Microsoft Copilot | The packaged Copilot app |
+| Microsoft Solitaire Collection | Bundled card games |
+| Power Automate Desktop | Desktop automation app |
+| Dev Home | Developer dashboard |
+
+Windows may skip protected or unavailable packages. The cleanup leaves Defender, Windows Update, Microsoft Store, Edge, WebView2, OneDrive and the camera app in place. Reinstall wanted apps from the Store where available. Undoing privacy settings does not reinstall apps.
+
+### Privacy and background activity
+
+[Privacy.ps1](v6/Files/Privacy.ps1) requests required diagnostic data only, limits personalized offers, advertising ID use, typing and pen data, suggestions, search highlights and background game recording. It requests direct update downloads without peer sharing. Edge preferences turn off startup boost and background mode and let idle tabs sleep after five minutes. Edge may take longer to start and background notifications may stop when it closes.
+
+**Device → Undo preferences** restores saved settings where the project value still applies. Windows editions, updates and existing policies can override settings. On the test machine, 20 of 22 stored values matched. Typing data and the Widgets button differed. The counter checks stored settings only. Windows still communicates with update, security and other services.
+
+### Battery life and performance
+
+[Power.ps1](v6/Files/Power.ps1) adjusts battery operation only. It saves the original values for each power plan. Shorter idle timeouts reduce time spent powering an unused screen. Earlier Energy Saver activation and a stronger CPU efficiency preference aim to reduce power use. Disabling CPU boost where supported can reduce heat during light work and slow demanding tasks.
+
+| Mode | Screen off | Sleep | Energy Saver starts | CPU boost | Suggested use |
+| --- | ---: | ---: | ---: | --- | --- |
+| Everyday | 4 min | 8 min | 40% | Original | Default for mixed use |
+| Endurance | 2 min | 5 min | 80% | Off | Travel or a long day away from power |
+| Quiet | 5 min | 10 min | 50% | Off | Notes and light browsing |
+| Reader | 10 min | 15 min | 60% | Off | Reading without frequent screen timeouts |
+| Studio | 8 min | 20 min | 30% | Original | Drawing and editing |
+| Responsive | 5 min | 12 min | 25% | Original | Faster response during short tasks |
+
+Only Everyday is applied automatically. **Restore power settings** returns the active plan to its backed-up battery settings. Plugged-in values and automatic fan control stay unchanged. No battery-life gain has been measured. To compare modes, use **Battery report** after similar sessions at the same brightness, refresh rate and workload. A longer screen timeout or 60 Hz may use more power.
+
+### Optional software and dual boot
+
+[Apps](v6/Files/Apps.ps1) offers 19 optional tools. Nothing starts selected. Download installers for review or choose supported apps for installation with WinGet. The two ArtCraft downloads require manual installation. Review publishers, permissions and dependencies before installing anything.
+
+[Dual boot](v6/Files/BootCheck.ps1) checks readiness and disk space, helps verify a CachyOS download and links to Advanced startup. It leaves partitioning and Linux installation to you. Read the [guide](Dual%20boot.txt) before changing boot settings, especially if retaining Windows security protections is your priority.
 
 ## Internal display
 
@@ -52,6 +115,6 @@ The local build preserves the source Windows image layout. Use a USB creation to
 - Check release asset hashes against SHA256SUMS.txt in the release. The repository's SHA256-v*.txt files also record locally built ISOs.
 - Run **v6/Test-Recovery.ps1** in a separate Windows PowerShell process for simulated cleanup checks. **v6/Test.ps1** also checks the real U300 hardware and loads the controls in validation mode.
 - **v6/Check-Timings.ps1** needs the verified 60 Hz mode active. It validates timing candidates without applying them.
-- The v6 controls and sign-in task were exercised on one PC. The original v6 ISO mounted successfully. The public builder's overlay was checked with the existing driver archive. The ADK build path and a fresh installation have not been tested.
+- The v6 controls and sign-in task were exercised on one PC. The original v6 ISO mounted successfully. The public builder's overlay was checked with both a prepared driver archive and extracted driver files. The ADK build path and a fresh installation have not been tested.
 
 This is an independent project. No Microsoft or CHUWI binaries are distributed here.
