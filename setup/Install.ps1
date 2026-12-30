@@ -7,13 +7,15 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $target=Join-Path $env:SystemRoot 'Setup\Scripts\MiniBook'
 $extra=@{
-    'v7\Dashboard.ps1'='DD3E8C11A4EA15D3A7361A5FADE848B3EE0C8EC03742871CBA7C0F4AC6DF5B9D'
+    'v7\FanSession.ps1'='DFDDC27992D79527C12A8C24CD916CACB923E7913B560164C34EF5C76B9C598E'
+    'v7\SystemTools.ps1'='68783B2499B3A5335165A1ED28818E7A56ECDA1ED33901174AAA5C77B577DD58'
+    'v7\Dashboard.ps1'='83580D18CEC3C6807BC8E2DBF11A4C47DB847F5FBDAA72BFE915ACF183F8D35D'
     'v7\Cooling.ps1'='7C5A30EF1FA5973648A80F8F261AADD8C373C5FE379B0D71BCD9873F48D8EB0C'
     'v7\Fans.ps1'='CF8CCA12F8235FD2B33B69D70C62631836181BEA39BA94337E55F83B1375CCB8'
     'v7\Insights.ps1'='BA6189D6E3F1E4556E7C3772B10DC01031C9A3B9BBB60A9E25750025F1620AD7'
     'v7\Downloads.ps1'='A033CAB3B802C95797046456CD1D7EDCBECF8A485B968C78BEC04E52ED20F883'
     'v7\Preferences.ps1'='165A93F421835CA6AABC142ECDE23A7B2442330DD91260EE5B15084D3411F247'
-    'v7\Version.txt'='746472DE66B936AC885CA6D6E68058242B4E909E3260C6317F3EC719F78F76CC'
+    'v7\Version.txt'='DA047E879EC2D0884AB8E8937D816ADDDAAD831420C84EACA1A63DB5A9B4436D'
     'bootstrap\drivers.csv'='F27692F693E136323D7B0122D03C12C976565637D78F4520D00300E75896B3A7'
 }
 $files=@{
@@ -36,6 +38,10 @@ function Check-Hash($Path,$Expected) {
 foreach ($p in $files.Keys) {Check-Hash (Join-Path $root $p) $files[$p]}
 foreach ($p in $extra.Keys) {Check-Hash (Join-Path $root $p) $extra[$p]}
 function Add-Panel($dir,[bool]$write) {
+    $old=@{
+        'v7\Dashboard.ps1'='DD3E8C11A4EA15D3A7361A5FADE848B3EE0C8EC03742871CBA7C0F4AC6DF5B9D'
+        'v7\Version.txt'='746472DE66B936AC885CA6D6E68058242B4E909E3260C6317F3EC719F78F76CC'
+    }
     $manifest='drivers.csv'
     if ([IO.File]::Exists("$dir\drivers.csv") -and (Get-FileHash -LiteralPath "$dir\drivers.csv").Hash -ne $extra['bootstrap\drivers.csv']) {
         $manifest='RP11D-manifest.csv'
@@ -44,7 +50,12 @@ function Add-Panel($dir,[bool]$write) {
     foreach ($p in $extra.Keys) {
         $path=Join-Path $dir (Split-Path $p -Leaf)
         if ($p -eq 'bootstrap\drivers.csv') {$path=Join-Path $dir $manifest}
-        if (Test-Path -LiteralPath $path) {Check-Hash $path $extra[$p]} else {$missing+=$p}
+        if (Test-Path -LiteralPath $path) {
+            if ($old.ContainsKey($p) -and (Get-FileHash -LiteralPath $path).Hash -eq $old[$p]) {
+                Check-Hash $path $old[$p]
+                $missing+=$p
+            } else {Check-Hash $path $extra[$p]}
+        } else {$missing+=$p}
     }
     if (!$write) {return ($missing.Count -eq 0)}
     foreach ($p in $missing | Sort-Object {$_ -like '*Dashboard.ps1'}) {
@@ -52,7 +63,11 @@ function Add-Panel($dir,[bool]$write) {
         [IO.File]::Copy((Join-Path $root $p),$temp)
         Check-Hash $temp $extra[$p]
         $name=if ($p -eq 'bootstrap\drivers.csv') {$manifest} else {Split-Path $p -Leaf}
-        [IO.File]::Move($temp,(Join-Path $dir $name))
+        $dest=Join-Path $dir $name
+        if ([IO.File]::Exists($dest) -and $old.ContainsKey($p)) {
+            Check-Hash $dest $old[$p]
+            [IO.File]::Replace($temp,$dest,($dest+'.v70-'+[guid]::NewGuid()+'.bak'))
+        } else {[IO.File]::Move($temp,$dest)}
     }
 }
 # Keep the released Control payload unchanged for full installations.

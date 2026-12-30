@@ -4,6 +4,7 @@ $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root=Split-Path $PSScriptRoot
 $entries=@(
+    'v7/FanSession.ps1','v7/SystemTools.ps1',
     'setup/USB.ps1',
     'setup/Options.ps1','v7/FirstBoot.ps1','v7/Fans.ps1','v7/Cooling.ps1','v7/Preferences.ps1',
     'v7/Insights.ps1','v7/Dashboard.ps1','v7/Downloads.ps1','v7/Version.txt',

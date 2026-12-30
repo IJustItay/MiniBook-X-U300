@@ -1,4 +1,4 @@
-# MiniBook Control 7
+# MiniBook Control 7.1
 
 [Get the setup ZIP](https://raw.githubusercontent.com/IJustItay/MiniBook-X-U300/main/downloads/MiniBook-Setup.zip) and compare it with the [SHA-256](../downloads/MiniBook-Setup.sha256). Extract everything. Open **MiniBook Setup.cmd** and choose **Control panel only** or **Build a custom ISO**. The current installer needs Windows 11 x64. The panel checks for a CHUWI MiniBook X U300.
 
@@ -19,24 +19,23 @@ The first row changes the [Windows cooling policy](https://learn.microsoft.com/e
 
 CPU state percentages are Windows policy values. Fan noise, measured performance and runtime depend on workload and firmware. Use **Restore original** on the same plan and sources to undo. Classic battery presets have a separate backup.
 
-### Direct fan curves, RPM and EC temperature
+### Embedded fan sessions
 
-The optional [moneytoo U300 plugin](https://github.com/moneytoo/FanControl.MiniBookXU300/tree/v0.1) is restricted here to BIOS `ZW.RP11D.26060101.009`. The builder includes the integration code. Third-party software stays outside the ISO and project ZIP.
+The Cooling page hosts [moneytoo’s U300 plugin](https://github.com/moneytoo/FanControl.MiniBookXU300/tree/v0.1) through the [V291 plugin interface](https://github.com/Rem0o/FanControl.Releases/releases/tag/V291) on BIOS ZW.RP11D.26060101.009. An isolated elevated helper displays results inside Control.
 
-1. Leave automatic firmware control in place unless you need manual curves. Close any other fan controller. Avoid running the MiniBook Toolkit hardware service alongside this plugin. The launcher checks the current and legacy service names.
-2. **Cooling → Prepare Fan Control** downloads the [.NET Framework build of Fan Control V291](https://github.com/Rem0o/FanControl.Releases/releases/tag/V291) and [plugin v0.1](https://github.com/moneytoo/FanControl.MiniBookXU300/releases/tag/v0.1) to a new folder in Program Files. The [helper](Fans.ps1) checks both archives and the main executable and plugin hashes. It leaves the hardware alone.
-3. This plugin needs a separately installed system driver. Review [PawnIO](https://pawnio.eu/) and its publisher before installing. Upstream tested 2.2.0. Reopen Control afterward. **Open fan controls** starts Fan Control, which may load a saved configuration.
-4. Confirm that **MiniBook X EC** and **MiniBook X Fan** give plausible, changing readings. If either reading is unavailable, leave the fan under firmware control. Avoid fan-stop or fixed low speeds. The plugin can request manual fan duty. A software crash or sleep transition can interrupt normal recovery.
-5. Configure and save your own temperature-based curve in the [Fan Control editor](https://getfancontrol.com/docs/). **Apply saved curve** accepts a configuration in the prepared program's Configurations folder. Disable the control in Fan Control to release manual control, then exit Fan Control normally. Windows policy Restore does not reset a third-party fan curve.
+1. **Prepare sensor plugin** downloads the hash-checked upstream packages into Program Files. The helper checks the plugin and interface DLLs. No Fan Control window opens.
+2. [PawnIO](https://pawnio.eu/) is a separate driver requirement. Review the driver before installation. Reopen Control afterward. Close other hardware controllers including Toolkit's hardware service.
+3. **Live sensors** requests EC temperature and fan RPM for two minutes. **Boost for 30 s** requests full fan duty only with confirmed rotation and valid temperature. **Return to firmware** signals the helper to end the session. The helper requests reset on exit. A crash may interrupt cleanup. Initialization can clear a previous manual override.
+4. Leave hardware sessions off if readings look wrong. Persistent curves and arbitrary low speeds are excluded. Windows policy restore applies only to Windows settings.
 
-There is no built-in fan override at login. Staging and hash checks were tested. The actual driver, EC readings, curve application, fault recovery and physical fan response still need hardware testing.
+The interface and constructor were tested without initializing the controller. Live readings, fan response and hardware recovery remain unverified.
 
 ## Battery, display and convertible
 
 - **Battery** shows a sample of current power and estimated remaining time. Long workloads can change the estimate quickly. Health and sleep uses Windows capacity reports. Firmware can round capacities or report zero cycles. A discharge test needs at least five minutes unplugged and a measurable drop. Compare the same workload and brightness.
 - **Reminders** are optional while Control runs. The 80% alert prompts you to unplug. It cannot enforce a charge ceiling. The low battery offer asks before applying Ultra Saver. Presentation mode keeps Windows awake until disabled or the panel closes.
 - **Display** keeps the v6 confirmation and recovery timer. Power-source changes can offer 60 Hz when plugged in and 50 Hz on battery. Confirmation is required because 50 Hz clears the saved 60 Hz setting and the physical scan timing can require a restart. Never keep a flickering picture. Press Escape during a trial or wait for rollback. Hold Escape during sign-in and the first 25 seconds to skip automatic switching.
-- **Touch layout** enlarges the panel. Follow tablet posture uses the Windows hinge signal where supported. Cleaning mode covers the main screen for 20 seconds. Esc closes it early. It leaves the touch driver active. Reading and Night are reversible overlays. Windows handles calibration, color profiles, scaling, rotation and HDR availability. Keyboard remapping opens the PowerToys guide. The app leaves keyboard firmware, input devices and backlight timing alone.
+- **Touch layout** enlarges the panel. Follow tablet posture uses the Windows hinge signal where supported. Cleaning mode covers the main screen for 20 seconds. Esc closes it early. It leaves the touch driver active. Reading and Night are reversible overlays. Windows handles calibration, color profiles, scaling, rotation and HDR availability. The app leaves keyboard firmware, input devices and backlight timing alone.
 
 ## Privacy, devices and software
 
@@ -44,9 +43,14 @@ There is no built-in fan override at login. Staging and hash checks were tested.
 
 Security, software inventory, startup, service, scheduled task, TCP and hardware reports are local snapshots. Windows may restrict some queries. Use Windows Security and functional tests to investigate. Driver checks show Windows signature metadata and compare OEM INF hashes with the RP11D pack. A different version can be legitimate. No report is uploaded.
 
-**Tools** checks the project version and can download the current setup ZIP for review. Run the extracted setup manually. The optional [MiniBook Toolkit](https://github.com/geladons/minibook-toolkit/releases/tag/v0.17.3) and [Winhance](https://github.com/memstechtips/winhance/releases/tag/v26.12.20) downloads use pinned release hashes. Avoid overlapping hardware and Windows policy tools. **MAS repository** opens the [project page](https://github.com/massgravel/Microsoft-Activation-Scripts) only. No activation code or license key is bundled. Use Windows Activation for your license.
+## In-panel utilities
 
-In testing, the Toolkit 0.17.3 installer was unsigned. Winhance and Fan Control had valid Authenticode signatures. A matching release hash checks file identity only. Review each publisher before running a download.
+- **Overview** offers Windows power preferences and display brightness. **Customize** brings battery profiles into this interface. **Devices** retains offline driver repair on ISO installations.
+- **Customize** can show extensions and hidden files, change Explorer's start location, align the taskbar left and hide Task View. Restore uses a per-user backup and skips later changes. Scan apps checks six optional packages. Removal affects the current account and may delete app data. Restore does not reinstall apps.
+- **Licensing** reports Windows and compatible Office licensing records. Retry uses the installed Windows license. No keys are displayed. No activation scripts run.
+- **Tools** checks version metadata and downloads the Setup ZIP for review on request.
+
+These Windows features are independent implementations inspired by [MiniBook Toolkit](https://github.com/geladons/minibook-toolkit), [Winhance](https://github.com/memstechtips/winhance) and diagnostics from [MAS](https://github.com/massgravel/Microsoft-Activation-Scripts). Control does not launch those programs or open their repositories. Some device and calibration shortcuts still use native Windows tools.
 
 ## ISO options
 

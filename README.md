@@ -4,7 +4,7 @@
 
 [**Download MiniBook Setup for Windows 11**](https://raw.githubusercontent.com/IJustItay/MiniBook-X-U300/main/downloads/MiniBook-Setup.zip) · [Choose a setup](#choose-your-starting-point) · [See the measurements](panel/Timing%20results.txt)
 
-**New in v7** — [Fan control and cooling presets](v7/README.md#cooling-and-fan-control), battery health, sleep drain, privacy presets and a customizable ISO. [See all features and testing limits](v7/README.md).
+**New in v7.1** — [Fan control and cooling presets](v7/README.md#cooling-and-fan-control), battery health, sleep drain, privacy presets and a customizable ISO. [See all features and testing limits](v7/README.md).
 
 Extract the ZIP and double-click **MiniBook Setup.cmd**. Pick **Control panel only** to try 60 Hz on your current Windows installation, or **Build a custom ISO** to prepare a clean Windows installer with drivers and MiniBook Control.
 
@@ -36,9 +36,9 @@ Windows declined all 319 distinct higher timing combinations in the [validation 
 
 Choose **Cooling** for separate plugged-in and battery policies. Active and Passive change the Windows cooling preference. Silent and Ultra Saver reduce CPU limits. Performance restores a 100% limit and asks for active cooling. Restore original uses saved values for the selected power source. The dashboard shows the current settings.
 
-**Direct fan curves are optional** and handled by [Fan Control](https://github.com/Rem0o/FanControl.Releases) with [moneytoo's U300 plugin](https://github.com/moneytoo/FanControl.MiniBookXU300) and PawnIO. [Read the setup and recovery notes](v7/README.md#direct-fan-curves-rpm-and-ec-temperature) before using them. The integration checks the tested BIOS. Live fan speed, EC temperature and curve response have not been tested here.
+**Embedded fan sessions** use [moneytoo's U300 plugin](https://github.com/moneytoo/FanControl.MiniBookXU300) with a verified Fan Control interface and optional PawnIO driver. [Review the hardware requirements](v7/README.md#embedded-fan-sessions) before requesting live readings or a timed boost. Physical fan operation is unverified.
 
-Control 7 adds a tray menu, optional refresh-rate prompts when AC changes, battery reports, temporary reading tints, touch layout, a local software audit, device diagnostics and checked downloads for MiniBook Toolkit and Winhance. See the [tools and security notes](v7/README.md#privacy-devices-and-software) before using third-party tools.
+The [new sidebar](v7/README.md#in-panel-utilities) keeps power modes, brightness, Explorer preferences, app removal and license status inside Control. The panel uses Windows services for these features. Winhance, MiniBook Toolkit and MAS are optional references only.
 
 ## A custom Windows 11 install for the U300
 
@@ -61,7 +61,7 @@ Use [**MiniBook Setup**](https://raw.githubusercontent.com/IJustItay/MiniBook-X-
 **Check the ZIP before running it.** Compare `Get-FileHash .\MiniBook-Setup.zip` with this SHA-256 value. If Windows blocks the extracted scripts, review the [setup code](setup) first. If you trust it, open the ZIP's **Properties**, select **Unblock** if available and extract again to a new folder.
 
 ~~~text
-CE46710461C6B6F9B6F2AB31D533D49C3AA3D0050F4BE5B80CCAEB535512EC0D
+44645CCBD8A5283A73AB4905BF10D09875586DB56CC4F46DB4F5417D29D51368
 ~~~
 
 Existing v3–v5 installations can still use the [original v6 update](https://github.com/IJustItay/MiniBook-X-U300/releases/tag/v6). For Linux, see the [dual-boot guide](Dual%20boot.txt) and [GNOME helper](linux/minibook-gnome.sh).
@@ -85,7 +85,7 @@ The main reason for this project is to give MiniBook owners a way to **replace t
 
 The builder adds an answer file and a folder of scripts to your Windows installer. You choose the destination disk in Windows Setup. During device setup, [RunSetup.cmd](bootstrap/RunSetup.cmd) starts the device privacy settings and driver installation. With default selections at first sign-in, Windows runs the user settings, creates desktop and Start shortcuts, applies the Everyday battery profile, removes selected apps and turns off temporary automatic sign-in. **The blank password remains until you change it.**
 
-[Driver setup](v6/Files/Drivers.ps1) uses Windows PnPUtil to match packages to detected devices. The pack covers Intel platform components, graphics, sensors, audio, camera, Wi-Fi, Bluetooth and the SD reader. The goal is to keep the convertible useful after replacing the factory image. Test touch, tablet rotation, sound, camera, networking and sleep after installation. Use **Classic controls → Device → Repair drivers** to retry matching packages from the local archive, then restart. Check **Logs and files** for Drivers.log and Setup.log.
+[Driver setup](v6/Files/Drivers.ps1) uses Windows PnPUtil to match packages to detected devices. The pack covers Intel platform components, graphics, sensors, audio, camera, Wi-Fi, Bluetooth and the SD reader. The goal is to keep the convertible useful after replacing the factory image. Test touch, tablet rotation, sound, camera, networking and sleep after installation. Use **Devices → Repair drivers** to retry matching packages from the local archive, then restart. Check **Logs and files** for Drivers.log and Setup.log.
 
 ### Bloatware removal
 

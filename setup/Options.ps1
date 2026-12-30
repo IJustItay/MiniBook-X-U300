@@ -18,7 +18,7 @@ function Read-Options([string]$Json) {
     [pscustomobject]@{Account=$p.Account;Power=$p.Power;Privacy=$p.Privacy;Language=$p.Language;MediaHash=$p.MediaHash;Remove=@($p.Remove);Apps=@($p.Apps)}
 }
 function Add-Dashboard($Destination,$payload,$config) {
-    foreach ($file in 'Dashboard.ps1','Fans.ps1','Cooling.ps1','Insights.ps1','Downloads.ps1','Preferences.ps1','Version.txt') {
+    foreach ($file in 'Dashboard.ps1','Fans.ps1','Cooling.ps1','Insights.ps1','Downloads.ps1','Preferences.ps1','Version.txt','FanSession.ps1','SystemTools.ps1') {
         Copy-Item -LiteralPath "$root\v7\$file" -Destination $payload
     }
     Copy-Item -LiteralPath "$root\bootstrap\drivers.csv" -Destination $payload

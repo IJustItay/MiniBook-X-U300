@@ -12,10 +12,10 @@ Properties, select Unblock if present and extract to a new folder.
    or update. On v6 PCs use the new MiniBook Control 7 shortcut. No drivers or
    Windows downloads are needed. 60 Hz is optional and experimental.
    Cooling offers separate AC and battery settings with Restore.
-   For direct fan curves use the optional Fan Control setup on the
-   tested BIOS only. It needs PawnIO. Run only one hardware controller.
-   The Tools tab offers checked downloads for Winhance and MiniBook
-   Toolkit and a link to the MAS repository. None runs at setup.
+   Live fan sessions require the verified plugin and separate PawnIO
+   driver on the tested BIOS. Run only one hardware controller.
+   The Overview, Customize and Licensing pages now provide integrated
+   controls without opening third-party applications or repositories.
 
 2  Build a custom ISO
    Use a trusted Windows 11 x64 computer with 36 GB free. Leave the
