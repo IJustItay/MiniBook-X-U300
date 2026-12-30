@@ -1,0 +1,25 @@
+MiniBook Control  /  CHUWI MiniBook X U300
+Open MiniBook Control from Start or the desktop.
+
+This installation adds the controls to your existing Windows system.
+It leaves your apps, account, drivers, privacy and power settings in place.
+Offline driver repair is available only with the full installation.
+
+Device  /  60 Hz (experimental)
+Disconnect external monitors. Test the picture before accepting. If the
+image is unstable, press Esc or wait 35 seconds. Confirm only a clear
+picture. This saves a sign-in task. Hold Esc at sign-in and for the first
+25 seconds on the desktop to skip the automatic switch. Choose 50 Hz in
+Device and restart to restore the normal timing. Unsupported hardware,
+BIOS or driver versions can prevent a switch.
+
+Battery and privacy
+Applying a profile changes settings. Review the descriptions first.
+Use the restore options in Control to undo changes before removing it.
+
+Apps and dual boot
+Only install apps you trust. Back up files and recovery keys before
+changing any partitions. Read the dual boot guide first.
+
+Source and documentation
+https://github.com/IJustItay/MiniBook-X-U300

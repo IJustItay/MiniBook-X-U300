@@ -1,0 +1,36 @@
+MiniBook Setup  /  CHUWI MiniBook X U300 (RP11D)
+https://github.com/IJustItay/MiniBook-X-U300
+
+Extract the whole ZIP before opening MiniBook Setup.cmd.
+If Windows blocks the scripts, check the ZIP's SHA-256 against the
+project README and review the code. Only if you trust it, open the ZIP's
+Properties, select Unblock if present and extract to a new folder.
+
+1  Control panel only
+   Use this on your MiniBook to keep Windows. Close any running copy of
+   MiniBook Control first. Approve the administrator prompt to install
+   or update. If v6 is already installed it just opens. No drivers or
+   Windows downloads are needed. 60 Hz is optional and experimental.
+
+2  Build a custom ISO
+   Use a trusted Windows 11 x64 computer with 36 GB free. Leave the
+   two input boxes empty to use matching local files or download them.
+   If Microsoft opens in your browser, choose Windows 11 x64, English
+   (United States), then 64-bit Download. Save in Downloads or choose
+   Select finished ISO. The RP11D driver ZIP downloads from pCloud.
+   You can also browse to the original ISO and ZIP without extracting
+   either file. For an offline build, turn off Automatically download
+   missing files and browse to both. Build ISO creates an ISO and a
+   .sha256 file. Completed downloads are kept for reuse.
+
+   The resulting installer is for a MiniBook X U300. Back up files and
+   recovery keys before using it. Installing Windows can erase your data.
+   Use a licensed edition. Setup creates a local MiniBook administrator
+   with a BLANK password. Set a password immediately at first sign-in,
+   before connecting to a network. 50 Hz is the initial display setting.
+
+Driver source
+https://u.pcloud.link/publink/show?code=XZePR5JZwEj1x9woIKhkO568B7AKp7RJayzk
+
+Microsoft source
+https://www.microsoft.com/en-us/software-download/windows11
