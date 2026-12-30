@@ -1,0 +1,170 @@
+MINIBOOK X U300   /   WINDOWS 11 + CACHYOS GNOME
+One internal GPT drive    |    UEFI    |    Limine    |    December 2026
+
+Quick switching once both systems are installed
+-----------------------------------------------
+Restart and choose CachyOS or Windows Boot Manager in Limine. If Windows
+starts directly, open MiniBook Control > Dual boot > Restart to Advanced
+startup, then Use a device. Pick the Linux entry if listed. Otherwise use
+the firmware's one-time boot menu. Save work first. The panel only requests
+a restart after confirmation and does not change the boot order.
+
+If Limine misses Windows, try Windows Boot Manager directly from the UEFI
+menu. In installed CachyOS with Limine, the official rescan command is
+    sudo limine-scan
+This updates Limine's menu. If Windows Boot Manager is missing in firmware
+too, stop and use your recovery media. Keep both rescue USBs. A future
+update can change boot entries. Do not delete an EFI partition to fix this.
+
+Before changing anything
+------------------------
+1. Verify that this really is the Intel U300 MiniBook X. Install Windows
+   first. If Windows already works, keep it. Do a verified full backup to
+   another drive, create Windows recovery media, and save a copy of the
+   BitLocker or device encryption recovery key away from the laptop. Make
+   sure you can read it. Plug in the charger. Photograph the original UEFI
+   settings and the Windows Disk Management map. Unplug backup drives.
+2. Open MiniBook Control > Dual boot. Save the GNOME kit to another device.
+   Choose the space you want for Linux and run Check readiness. On stock
+   Windows, extract this ZIP, then right-click Check Windows.cmd and run
+   as administrator. That version estimates 96 GiB. The check reads the
+   system drive, encryption, power and EFI details. It cannot certify that
+   a resize is safe. STOP or Unknown means investigate before proceeding.
+3. The official same-drive method described here needs Secure Boot off,
+   CSM off, UEFI mode, a fully decrypted Windows volume and Fast Startup
+   and hibernation off. Removing encryption exposes files if the laptop
+   is lost. Disabling Secure Boot reduces protection at startup. If those
+   tradeoffs are unacceptable or this PC is managed, stop here. Use a VM
+   to explore GNOME. The kit never changes any of these settings.
+
+Get the USB ready
+-----------------
+4. Get CachyOS Desktop from the panel or https://cachyos.org/download/
+   Verify ISO checks SHA-256 for 261123 and 260809. For any other release,
+   verify its own published checksum and signature using the official
+   instructions. Prefer a recent image for the U300. Do not boot an image
+   that does not match. On stock Windows you can use PowerShell and compare
+   the complete hash against the included CachyOS-SHA256.txt.
+       Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\path\to\image.iso'
+5. Write the verified Desktop ISO with Rufus to a separate, empty USB of
+   at least 8 GB. Confirm the target model and size. This erases that USB.
+   Follow https://wiki.cachyos.org/installation/installation_prepare/
+   Keep your Windows USB and GNOME kit separate from the target USB.
+
+Windows preparation for the official same-drive method
+-------------------------------------------------------
+6. Only after accepting the tradeoffs, use Manage BitLocker or Settings >
+   Privacy & security > Device encryption to turn encryption off for the OS
+   volume. Wait for decryption to finish. Suspending protection is insufficient.
+   Check the Windows volume in an administrator terminal using
+       manage-bde -status
+   Look for Fully Decrypted and Encryption Method None. Never share the
+   recovery key. Stop if the status is unclear or policy prohibits changes.
+7. To turn off hibernation and Fast Startup, the official guide uses this
+   command in an administrator terminal, followed by a restart
+       powercfg /h off
+   This also removes Hibernate as a battery safety option. Shut down fully
+   for transport until sleep and wake are reliable. Do not switch OS while
+   Windows is hibernated. Avoid writing to the Windows volume from Linux.
+8. For the standard CachyOS installer, use UEFI only, CSM disabled and
+   Secure Boot disabled. Leave TPM, Secure Boot keys, storage mode and CPU
+   settings alone. Do not clear keys. Review the official Secure Boot guide
+   before planning to re-enable it for Linux. Enabling it without a trusted
+   boot chain may prevent Linux from starting.
+
+Test the actual laptop first
+----------------------------
+9. Boot the UEFI USB from the one-time boot picker. In the live session,
+   check that /sys/firmware/efi exists. Test Wi-Fi, keyboard, touchpad,
+   charging, display, sound, brightness and touchscreen. If the panel is
+   sideways, try Display settings first. For a sideways U300 DSI-1 panel,
+   the ArchWiki suggests these temporary kernel parameters on the live
+   boot entry. Only try them for one boot if the menu supports editing.
+       video=DSI-1:panel_orientation=right_side_up fbcon=rotate:1
+   Keep the original entry available. If a critical device fails, stop and
+   return to Windows. Do not force 60 Hz, install firmware or patch the VBT.
+
+Make space in Windows
+---------------------
+10. Restart into Windows. Run the readiness check again. Only proceed with
+    confirmed backups, matching disk layout and resolved warnings. If the
+    intended space is already unallocated, skip shrinking. Otherwise use
+    Disk Management > right-click the Windows OS volume > Shrink Volume.
+    The panel shows an estimate based on the reported shrink limit and
+    keeps at least 30 GiB free for Windows. Allow more for apps or updates.
+    Total Linux allocation        Shrink amount in Windows (MB)
+            64 GiB                          65536
+            96 GiB                          98304
+           128 GiB                         131072
+           192 GiB                         196608
+    Leave the new space UNALLOCATED. Do not create a Windows volume there.
+    If the allowed amount is smaller, choose less or stop. Do not force it.
+    Keep the existing EFI, MSR, Windows, Recovery and OEM partitions intact.
+
+Install only in that space
+--------------------------
+11. Boot the UEFI USB again. Connect to a stable network, launch the online
+    installer, select Limine, choose manual partitioning and confirm the
+    internal drive by size and model. Never choose Erase disk or Replace.
+    Inside the confirmed new unallocated area, create only the following
+       4096 MiB    FAT32    mount /boot    boot/esp flag, new Linux EFI
+       Remainder   Btrfs    mount /        e.g. about 92 GiB for a 96 GiB plan
+    Do not reuse or format the Windows EFI partition. If the installer
+    cannot use the new Linux EFI partition, stop. Select GNOME only. Keep
+    the distribution's default kernel and power services. Set your time
+    zone, keyboard, username and a new Linux password. Disable auto-login.
+    Review every item in the final change summary. Only the two NEW
+    partitions may be formatted. Cancel if the summary differs. Installation
+    writes an EFI entry, and a mistake here can destroy files.
+12. Remove the installer when prompted and test both OS choices. Use time
+    synchronization and the correct time zone in both systems. If the clock
+    jumps, see the UTC instructions in the CachyOS installation guide.
+    Check recovery access and review the security plan before storing
+    personal data on the new system. Linux encryption is not configured by
+    this layout. Keep recovery material if changing security settings later.
+
+GNOME presets on the U300
+-------------------------
+Extract this ZIP into your home folder in installed GNOME. Open a terminal
+in the extracted folder. Use your normal user, without sudo. First run
+    bash minibook-gnome.sh check
+Then choose one command
+    bash minibook-gnome.sh everyday
+    bash minibook-gnome.sh travel
+    bash minibook-gnome.sh tablet
+    bash minibook-gnome.sh restore
+
+Everyday sets 4 minutes of idle time and a 10 minute battery sleep timeout.
+Travel uses 2 and 5 minutes and requests power saver. Tablet uses 8 and 15
+minutes, enables the screen keyboard and unlocks rotation if supported.
+Everyday and Tablet request balanced power. Leaving Tablet restores the
+prior keyboard and orientation lock. All presets show battery percentage,
+enable tap to click and allow idle dimming. The idle delay, input settings
+and power profile can also affect plugged-in use in GNOME. The battery
+timeout leaves the selected sleep action untouched. Check Automatic Suspend
+in GNOME Power settings. A missing profile service or locked key is skipped.
+
+Restore uses the previous values saved in the minibook-u300 folder under
+XDG_STATE_HOME (normally ~/.local/state). It leaves later manual changes
+alone. If interrupted, check that no helper is running before removing a
+stale, empty busy folder there. The helper installs no services or packages.
+
+After the first full system update and reboot, check GNOME Displays at
+native resolution and try 150% scaling if offered. Keep a stable listed rate.
+For missing Intel video acceleration tools or sensor support, review the
+packages available in your distribution. An optional package command on
+an up-to-date CachyOS installation is
+    sudo pacman -S --needed intel-media-driver libva-utils iio-sensor-proxy
+Run vainfo to inspect video support. Run monitor-sensor while turning the
+device, then Ctrl+C to stop. Folding the U300 may leave the physical keyboard
+and touchpad live. Test before holding it folded. Tablet does not disable
+physical input. Test suspend and wake several times while plugged in. If
+the screen fails to wake, shut down for transport and investigate before
+relying on suspend. Avoid adding another power daemon or fan controller.
+
+Reference guides
+----------------
+https://wiki.cachyos.org/installation/installation_on_root/
+https://wiki.cachyos.org/configuration/secure_boot_setup/
+https://wiki.archlinux.org/title/Chuwi_MiniBook_X_U300
+https://support.microsoft.com/windows/find-your-bitlocker-recovery-key-in-windows-6b71ad27-0b89-ea08-f143-056f5ab347d6

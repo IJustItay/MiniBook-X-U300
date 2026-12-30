@@ -1,0 +1,59 @@
+MiniBook X U300  /  30 December 2026  /  Windows 11
+Intel 32.0.101.7085  /  BIOS ZW.RP11D.26060101.009
+
+Recommendation
+Keep 60 Hz as the highest option. Windows accepted the reference modes
+at 50 and 60 Hz. It declined all 320 higher-rate requests, representing
+319 different combinations of pixel clock and totals. Two rounding
+methods produced the same 167.330 MHz clock in one case.
+
+No higher timing was applied. These checks only describe the current
+driver and loaded 50/60 Hz monitor data. They cannot determine the
+physical limit of the panel or certify the safety of an overclock.
+
+Observed before and after
+The active signal was 1200 by 1920 at a 165.920 MHz pixel clock with totals
+of 1272 by 2174. Intel reported 60.000114 Hz. Windows vertical blank
+events had median intervals of 16.676 ms before and 16.679 ms afterward.
+The saved Windows configuration remained at 50 Hz. The sign-in task
+was ready, the monitor registry cache matched the backup and there
+was no EDID_OVERRIDE key. The trial descriptor remained in memory.
+
+Candidate coverage
+  56 requests kept the original totals and varied the pixel clock.
+ 219 kept 165.920 MHz and removed 1 to 219 lines of vertical blanking.
+  39 kept 165.920 MHz and removed 1 to 39 pixels of horizontal blanking.
+   6 used fewer blank lines and a slightly lower clock to target 61-66 Hz.
+
+The smallest change tested at the existing clock reduced the vertical
+total from 2174 to 2173. Windows declined that 60.027727 Hz request.
+Windows tests aggregate line and frame sizes here. They do not exercise
+individual sync pulse positions or prove that an image would be stable.
+
+Examples from the lower-clock calculations, all rejected
+ Target     Totals        Pixel clock    Calculated
+ 61 Hz      1272 x 2138   165.892 MHz    61.000112 Hz
+ 62 Hz      1272 x 2103   165.851 MHz    62.000003 Hz
+ 63 Hz      1272 x 2070   165.882 MHz    63.000182 Hz
+ 64 Hz      1272 x 2038   165.910 MHz    64.000191 Hz
+ 65 Hz      1272 x 2006   165.856 MHz    64.999969 Hz
+ 66 Hz      1272 x 1976   165.889 MHz    65.999940 Hz
+
+Reading Timing validation.csv
+CalculatedHz is the requested clock divided by both totals. The test
+used only SDC_VALIDATE with SDC_USE_SUPPLIED_DISPLAY_CONFIG. No request
+permitted Windows to adjust the timing or apply or save a configuration.
+DriverStyleResult uses the fraction format observed on the active panel.
+This is the useful comparison because both references returned 0.
+ExactResult uses the full pixel clock and full totals as fractions.
+That representation returned 1610 even for both working references.
+All higher-rate requests returned 1610 in both columns.
+
+The read-only probe is v6\Check-Timings.ps1. It checks the driver,
+panel, loaded monitor data and the live 60 Hz signal before testing.
+
+References
+Microsoft SetDisplayConfig
+https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setdisplayconfig
+U300 owner report of a corrupted picture at 70 Hz on another unit
+https://forum.chuwi.com/t/linux-on-the-minibook-x-u300-fan-control-tablet-mode-and-a-fix-for-screen-glitches-at-boot/56685

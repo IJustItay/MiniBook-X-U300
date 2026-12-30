@@ -1,0 +1,188 @@
+MINIBOOK X U300     /     WINDOWS 11 26H2     /     ENGLISH (US)
+Revision 4    /    Chuwi RP11D    /    Local setup and display checks
+
+Choose one route
+----------------
+For a new installation, use the ISO ending in -v4.iso. It creates the local
+MiniBook administrator with a blank password and signs in once for setup.
+Anyone with physical access can use this account. Add a password in Settings
+> Accounts > Sign-in options before leaving the laptop unattended. The old
+First sign-in.txt is for revisions 1 through 3 only.
+
+For an existing v3 installation, extract MiniBook-U300-Update-v4.zip,
+close MiniBook Control and run Update.cmd as administrator. The update
+only replaces the controls, driver helper and guide. It leaves your account,
+sign-in, installed drivers, privacy and power settings alone. The ISO already
+contains these changes. Keep earlier media private.
+
+MiniBook Control now shows the active refresh rate and explains unavailable
+modes under Device. After changing a driver or setting, return to the window
+to refresh. The driver helper explains PnPUtil code 259 in Drivers.log.
+
+Modes includes Quiet for light work, Reader for longer screen time and Studio
+for sketching or editing. Quiet and Reader leave turbo boost off on battery.
+Studio keeps the original boost policy. Longer timeouts and faster CPU
+response can reduce runtime. Only Everyday is applied on a fresh install.
+
+Apps offers 19 optional tools. Nothing starts checked. Select one or more
+and choose Download selected to save installers in a new MiniBook folder
+under your user profile's Downloads. Install with WinGet asks first and skips
+upgrades. Check publisher names and prompts before proceeding. Some downloads
+include dependencies. Update App Installer in Microsoft Store if WinGet is
+missing. Finish Windows updates before installing apps.
+
+ArtCraft Launcher 0.21.3 is for the Craft suite, including PhotoCraft,
+VectorCraft and PdfCraft. The launcher may install the whole suite. ArtCraft
+Studio 0.41.1 is the separate AI image and video app. Online features may
+require a separate account or credits. Both installers are download only,
+even in a mixed Install selection. The tool checks SHA-256 before releasing
+the files. Ignore .partial files. Get a newer version from the publisher
+if a version is retired or a checksum fails.
+https://www.getartcraft.com/apps
+https://www.getartcraft.com/download
+https://learn.microsoft.com/windows/package-manager/winget/download
+
+Dual boot has a read-only readiness check, a disk space estimate, a verified
+CachyOS Desktop download, an ISO checker and a shortcut to Advanced startup.
+Read the guide before proceeding. The official same-drive route reduces
+some Windows security protections. It is optional. The panel does not change
+security settings, repartition the drive or install Linux. Save GNOME kit
+exports the guide and a user-level helper with Everyday, Travel, Tablet and
+Restore. The Linux ISO is a separate download and needs its own USB.
+
+Device holds privacy, diagnostics, 50/60 Hz tests, driver repair, maintenance
+and links to Windows display, rotation and touchpad settings.
+
+Before you start
+----------------
+Back up the laptop and save its BitLocker or device encryption recovery key
+somewhere else. Check the currently activated Windows edition. Use the charger
+and a spare 16 GB or larger USB drive. Writing the installer erases that USB.
+
+Make the USB and install
+------------------------
+1. In Rufus from https://rufus.ie select the spare USB, then the MiniBook ISO.
+   Use Standard Windows installation, GPT and UEFI. Leave all optional Windows
+   customization checkboxes clear. A second answer file can interfere with
+   this build. If you already have a blank, bootable FAT32 UEFI USB, you can
+   instead mount the ISO and copy its entire contents to the drive root.
+   Check that Autounattend.xml, boot, efi and sources are at the USB root.
+
+2. Boot the MiniBook from the UEFI USB entry. Leave Secure Boot enabled.
+   On the existing Windows installation you can use Settings > System >
+   Recovery > Advanced startup > Restart now > Use a device. Stay offline
+   until you reach the desktop. The panel can appear sideways in Setup.
+   An external mouse or the Tab, arrow and Enter keys can help.
+
+3. Choose your licensed edition if asked. The installer includes Home and
+   Pro. It supplies no key. Review the license and choose the target disk
+   yourself. Formatting or deleting a partition destroys its contents.
+   If unsure, stop. After the first restart, let the internal SSD boot.
+
+4. Choose your region and keyboard if prompted. Windows should set up
+   MiniBook without asking for credentials. If the sign-in screen appears,
+   select MiniBook and leave the password blank. If Windows asks you to
+   create a user, check Autounattend.xml at the USB root and make sure
+   Rufus did not replace the answer file.
+
+5. Allow the first sign-in tasks to finish. Open MiniBook Control from Start
+   or the desktop. Connect to Wi-Fi, run Windows Update, restart and check
+   activation. Test touch, keyboard, trackpad, rotation, Wi-Fi, Bluetooth,
+   camera, audio, charging and sleep/wake. Check Device Manager for warnings.
+   Setup turns off its temporary automatic sign-in after the first login.
+   Windows may show an account tile on later boots or after locking.
+
+MiniBook Control
+----------------
+Open the shortcut on the desktop or in Start. Power changes affect battery
+operation only. The original values are backed up per Windows power plan.
+
+                 Screen off     Sleep     Energy Saver    CPU preference
+Everyday          4 minutes     8 min         40%         Mixed workload
+Endurance         2 minutes     5 min         80%         Boost off
+Quiet             5 minutes    10 min         50%         Boost off
+Reader           10 minutes    15 min         60%         Boost off
+Studio            8 minutes    20 min         30%         Editing
+Responsive        5 minutes    12 min         25%         Speed
+
+Everyday is applied at first sign-in. Everyday and Responsive use the original
+boost policy. Restore power settings reverts the six battery settings for
+the current plan. Firmware and Windows power modes can override preferences.
+Everyday favors efficiency on the base CPU class while leaving the faster
+class more responsive. Endurance trades peak speed for lower battery use.
+Responsive favors short bursts of work. Plugged-in power values stay intact.
+Compare runtime under similar brightness and workload using Battery report.
+Use Startup apps to review third-party programs. Leave hardware helpers on.
+
+For the optional 60 Hz test, disconnect external displays. Use the 1920 x 1200
+panel at native resolution. Test 60 Hz only tries a mode listed by Windows.
+Confirm only if the picture is stable. Otherwise wait 15 seconds for the
+old mode to return. If the display driver hangs during a temporary test,
+restart to reload the saved mode. Use Test 50 Hz to return when available.
+If only 50 Hz is listed, keep it. No panel timings or firmware are changed.
+
+Privacy and background activity
+-------------------------------
+On fresh installs, Windows and Edge request required diagnostics only. Required
+data and security traffic still flow. Check Settings > Privacy & security >
+Diagnostics & feedback after restart. If optional diagnostics is still on,
+turn it off there. Home or managed devices can ignore individual policies.
+The count in MiniBook Control checks stored values, not network traffic.
+
+The preferences limit Windows advertising ID use, personalized offers,
+typing and inking samples, feedback prompts, suggestions, Search highlights,
+background game capture and the Widgets button where allowed. Windows may
+block WidgetsButton or restore TypingData. Review Taskbar and Privacy &
+security settings manually. Updates request direct downloads without peer
+sharing. Search indexing and security services stay
+enabled. No hosts-file blocks, fan changes, overclocking or voltage changes.
+
+Edge receives a policy to limit personalized reporting. Recommended browser
+defaults turn off Startup boost and background mode and put eligible idle
+tabs to sleep after five minutes. Edge can open more slowly and background
+notifications can stop when it is closed. Override these defaults in Edge
+settings if needed. Existing policy and account settings take precedence.
+
+Undo preferences restores values saved before this revision was applied.
+It keeps later edits that differ from the preset. On an updated v1 system,
+that may restore the v1 preferences. Device changes affect other users too.
+Apply preferences enables them again. Windows or Edge may label affected
+settings as managed. Restart after applying or undoing and see Privacy.log
+in Logs and files for individual results. Restore power settings separately.
+Neither button reinstalls removed apps.
+
+Maintenance
+-----------
+The driver archive stays on the laptop for offline repairs (about 1.44 GB).
+Repair drivers runs Windows PnPUtil, which selects matching driver packages.
+Restart after a repair. If a device is still missing, check Windows Update
+and ask Chuwi for the driver matching your laptop's serial number.
+
+Logs and files opens C:\Windows\Setup\Scripts\MiniBook. If a shortcut is
+missing, run MiniBook Control.cmd there. Drivers.log, Setup.log and
+Bootstrap.log record setup and driver errors. If the driver archive is
+missing or damaged, a fresh copy is on the USB in
+sources\$OEM$\$$\Setup\Scripts\MiniBook.
+
+Cleanup targets Clipchamp, Microsoft News, the Copilot app, Solitaire,
+Power Automate Desktop and Dev Home where removable. Installed editions or
+later updates can differ. Reinstall wanted apps from Microsoft Store where
+available. Review suggestions, Widgets and background game capture for
+the first user. You can change them under Notifications, Taskbar
+and Gaming > Captures. OneDrive, the Store, Defender, Windows Update, Edge,
+WebView2 and the built-in camera and media components remain available.
+
+Source and checks
+-----------------
+Microsoft Windows 11 x64 build 26300.9457, with all 11 source editions.
+https://www.microsoft.com/en-us/software-download/windows11
+Original Microsoft ISO SHA-256
+BD4307DF32BC8AF33B39CCECB1174AEB345386630F89A2B86C7A4E36B55EA650
+
+MiniBook_RP11D_U300_DriverPackage_20260720.zip
+Original driver archive SHA-256
+1EDF945D3B489B2FAC0E234E9FB60C10F0703103D28543B243B3B12BB9ACEB5E
+
+See SHA256-v4.txt for the custom ISO and update ZIP. Its checksum differs
+from Microsoft's original. Windows Setup installs the customizations during
+device setup and first sign-in. Use your existing Windows license for activation.

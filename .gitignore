@@ -1,0 +1,15 @@
+*.iso
+*.wim
+*.swm
+*.esd
+*.log
+*.lock
+*.pending
+*.enabled
+*.bin
+U300.zip
+First sign-in.txt
+MiniBook PC check.txt
+Media/
+Backup-*/
+*.partial
