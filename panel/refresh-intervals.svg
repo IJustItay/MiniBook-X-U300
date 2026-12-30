@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 264" width="1000" height="264" role="img" aria-labelledby="title desc">
+  <title id="title">50 Hz versus 60 Hz over 100 milliseconds</title>
+  <desc id="desc">At 50 Hz five screen refresh intervals fit into 100 milliseconds. At 60 Hz six fit into the same time. The interval drops from 20 to 16.67 milliseconds.</desc>
+  <rect width="1000" height="264" rx="20" fill="#0c1d2c"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#f4fbff">
+    <text x="36" y="47" font-size="23" font-weight="700">Display refresh intervals</text>
+    <text x="964" y="47" text-anchor="end" font-size="20" fill="#94ffe1">20% more refreshes per second</text>
+    <g transform="translate(0 74)" fill="#afc7df">
+      <text x="36" y="33" font-size="29" font-weight="700">50 Hz</text>
+      <rect x="164" y="0" width="121" height="46" rx="6"/>
+      <rect x="290" y="0" width="121" height="46" rx="6"/>
+      <rect x="416" y="0" width="121" height="46" rx="6"/>
+      <rect x="542" y="0" width="121" height="46" rx="6"/>
+      <rect x="668" y="0" width="121" height="46" rx="6"/>
+      <text x="964" y="32" font-size="24" text-anchor="end">20.00 ms</text>
+    </g>
+    <g transform="translate(0 144)" fill="#75f2d0">
+      <text x="36" y="33" font-size="29" font-weight="700">60 Hz</text>
+      <rect x="164" y="0" width="100" height="46" rx="6"/>
+      <rect x="269" y="0" width="100" height="46" rx="6"/>
+      <rect x="374" y="0" width="100" height="46" rx="6"/>
+      <rect x="479" y="0" width="100" height="46" rx="6"/>
+      <rect x="584" y="0" width="100" height="46" rx="6"/>
+      <rect x="689" y="0" width="100" height="46" rx="6"/>
+      <text x="964" y="32" font-size="24" text-anchor="end">16.67 ms</text>
+    </g>
+    <path d="M164 207v10m0-5h625m0-5v10" stroke="#7897ae" stroke-width="2" fill="none"/>
+    <text x="476" y="245" font-size="19" text-anchor="middle" fill="#d5e3ed">100 ms</text>
+  </g>
+</svg>

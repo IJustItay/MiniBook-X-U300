@@ -1,8 +1,38 @@
-# MiniBook X U300
+# CHUWI MiniBook X U300 — 50 Hz to 60 Hz on Windows 11
+
+**Try 60 Hz on the built-in 1920 × 1200 screen.** MiniBook Control v6 gives the U300 an experimental refresh rate switch. On our test unit, Intel reported **60.0001 Hz** and Windows measured **16.68 ms** between refreshes. No BIOS flash was needed.
+
+[**Download v6**](https://github.com/IJustItay/MiniBook-X-U300/releases/tag/v6) · [See the measurements](panel/Timing%20results.txt) · [Build a clean Windows installer](#build-local-installation-media)
+
+![Five 50 Hz refresh intervals versus six 60 Hz intervals in the same 100 milliseconds. Each interval takes 20 ms at 50 Hz or 16.67 ms at 60 Hz.](panel/refresh-intervals.svg)
+
+At 60 Hz the screen gets an extra refresh every tenth of a second. Try scrolling a page or moving a window during the test to see the difference. Games still depend on how many frames the GPU can render.
+
+## Try 60 Hz in MiniBook Control
+
+**Check your model first.** Tested on one MiniBook X U300 (RP11D) with BIOS `ZW.RP11D.26060101.009` and Intel driver `32.0.101.7085`. The switch checks the panel data and these versions. Other MiniBook models are unverified. Leave the display at 50 Hz if the checks fail.
+
+1. **Get v6.** Already running this project's v3–v5? Use the [update ZIP](https://github.com/IJustItay/MiniBook-X-U300/releases/download/v6/MiniBook-U300-Update-v6.zip) without reinstalling Windows. On factory Windows, the updater requires a previous project installation. Read the [installation options](#choose-your-starting-point) first.
+2. **Test the picture.** Disconnect external monitors and open **MiniBook Control → Device → 60 Hz**. New installations start at 50 Hz. A brief blink can occur during the switch.
+3. **Keep it only if the picture stays clear.** Look for lines, repeated flashing or color changes. Press Esc or wait 35 seconds to revert. If you confirm, a task checks and reapplies 60 Hz at sign-in.
+
+> **Back to 50 Hz**  
+> Choose **Device → 50 Hz** to remove the task, then restart Windows. The driver can report 50 Hz before the scan timing resets. To cancel automatic switching during sign-in, hold **Esc** as you sign in and for the first 25 seconds on the desktop.
+
+<details>
+<summary>How the switch works and why it stops at 60 Hz</summary>
+
+The [display helper](v6/Files/Display.ps1) temporarily supplies a monitor timing when needed. It removes the override before requesting the mode and checks the Intel pixel clock and scan timing. The tested signal uses a 165.920 MHz pixel clock and 1272 × 2174 totals. The physical panel is mounted in portrait and Windows rotates it for landscape.
+
+Windows declined all 319 distinct higher timing combinations in the [validation results](panel/Timing%20validation.csv). None was applied. The physical limit remains unknown. If battery runtime matters more than smoother motion, compare the two modes at the same brightness and workload.
+
+</details>
+
+## A custom Windows 11 install for the U300
 
 Build a **custom Windows 11 installation for the CHUWI MiniBook X U300 (RP11D)** from original Microsoft media. The installer removes selected bloatware, stages MiniBook drivers and adds MiniBook Control for battery life, privacy, display settings and maintenance.
 
-[Download v6](https://github.com/IJustItay/MiniBook-X-U300/releases/tag/v6) · [Setup guide](Start%20here%20v6.txt) · [Timing measurements](panel/Timing%20results.txt) · [Dual boot](Dual%20boot.txt)
+[Setup guide](Start%20here%20v6.txt) · [Dual boot](Dual%20boot.txt)
 
 > **Before installing**  
 > The v6 answer file creates a local **MiniBook administrator with a blank password** and signs in once for setup. Anyone with physical access can use it. Set a password immediately after setup. Back up your files and recovery key first. This project is intended for the U300 model only.
@@ -78,14 +108,6 @@ Only Everyday is applied automatically. **Restore power settings** returns the a
 [Apps](v6/Files/Apps.ps1) offers 19 optional tools. Nothing starts selected. Download installers for review or choose supported apps for installation with WinGet. The two ArtCraft downloads require manual installation. Review publishers, permissions and dependencies before installing anything.
 
 [Dual boot](v6/Files/BootCheck.ps1) checks readiness and disk space, helps verify a CachyOS download and links to Advanced startup. It leaves partitioning and Linux installation to you. Read the [guide](Dual%20boot.txt) before changing boot settings, especially if retaining Windows security protections is your priority.
-
-## Internal display
-
-New installations start at **50 Hz**. Choose **Device → 60 Hz** in MiniBook Control with only the built-in panel connected. Keep the mode only if the picture stays clear. Press Esc or wait 35 seconds to cancel. After confirmation, a scheduled task checks and reapplies the timing at sign-in.
-
-Choose **50 Hz** to remove the task, then restart Windows to reset the graphics driver fully. To cancel automatic switching, hold Esc at sign-in and through the first 25 seconds on the desktop.
-
-The experimental switch checks the monitor data, BIOS ZW.RP11D.26060101.009 and Intel driver 32.0.101.7085. One U300 measured about 60 Hz at 165.920 MHz. Windows declined every higher candidate in the [validation results](panel/Timing%20validation.csv). No higher timing was applied. Physical panel limits remain unknown.
 
 ## Build local installation media
 
